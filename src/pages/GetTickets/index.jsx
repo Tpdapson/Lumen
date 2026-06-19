@@ -6,6 +6,7 @@ import PillButton from '../../components/PillButton';
 import Chip from '../../components/Chip';
 import EventCard from '../../components/EventCard';
 import CitySelect from '../../components/CitySelect';
+import NewsletterSignup from '../../components/NewsletterSignup';
 import Footer from '../../components/Footer';
 import { EVENTS, CATEGORIES, CITIES, PRICE_RANGES, SORT_OPTIONS, TRENDING_IDS } from '../../data/events';
 import { useBooking } from '../../context/BookingContext';
@@ -253,35 +254,22 @@ export default function GetTickets() {
         )}
       </section>
 
-      {/* Alert CTA */}
+      {/* Newsletter CTA */}
       <section style={{ maxWidth: 1440, margin: '96px auto 0', padding: '0 var(--container-pad)' }}>
-        <div style={{ borderRadius: 32, background: 'var(--ink)', color: 'var(--cream)', padding: isMobile ? 32 : 64, display: 'grid', gridTemplateColumns: isTablet ? '1fr' : '1.3fr 1fr', gap: isMobile ? 32 : 48, alignItems: 'center', position: 'relative', overflow: 'hidden' }}>
-          <div style={{ position: 'absolute', inset: 0, background: 'radial-gradient(ellipse at bottom right, rgba(255,91,31,0.25), transparent 55%)' }} />
-          <div style={{ position: 'relative' }}>
-            <div className="mono" style={{ fontSize: 12, color: 'var(--orange)', letterSpacing: '0.15em', marginBottom: 16 }}>— NEVER MISS OUT</div>
-            <h2 style={{ fontSize: 52, fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 0.95, marginBottom: 20 }}>Set alerts for<br />events you'll love.</h2>
-            <p style={{ fontSize: 17, opacity: 0.65, lineHeight: 1.5, maxWidth: 440, marginBottom: 28 }}>Tell us what you're into and we'll notify you the moment matching events go live — before they sell out.</p>
-            <div style={{ display: 'flex', gap: 10 }}>
-              <PillButton primary size="lg" icon={<Ico.zap />}>Create an alert</PillButton>
-              <PillButton size="lg" style={{ background: 'rgba(255,255,255,0.08)', color: 'var(--cream)', border: '1px solid rgba(255,255,255,0.15)' }}>How alerts work</PillButton>
+        <div style={{ borderRadius: 32, background: 'var(--ink)', color: 'var(--cream)', display: 'grid', gridTemplateColumns: isTablet ? '1fr' : '1fr 1fr', overflow: 'hidden', position: 'relative', minHeight: isMobile ? 'auto' : 360 }}>
+          <div style={{ padding: isMobile ? 32 : 64, display: 'flex', flexDirection: 'column', justifyContent: 'center', position: 'relative' }}>
+            <div style={{ position: 'absolute', left: -80, bottom: -80, width: 240, height: 240, borderRadius: '50%', background: 'radial-gradient(circle, var(--orange), transparent 70%)', opacity: 0.3 }} />
+            <div className="mono" style={{ fontSize: 12, color: 'var(--orange)', letterSpacing: '0.15em', marginBottom: 16 }}>— LUMEN WEEKLY</div>
+            <h2 style={{ fontSize: 'clamp(30px, 5vw, 48px)', fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 0.95, marginBottom: 16 }}>Get the weekly<br />curation in your inbox.</h2>
+            <p style={{ fontSize: 16, opacity: 0.65, lineHeight: 1.5, maxWidth: 420, marginBottom: 28 }}>Hand-picked by our editorial team. One email, every Monday, no spam.</p>
+            <NewsletterSignup />
+          </div>
+          {!isTablet && (
+            <div style={{ position: 'relative' }}>
+              <img src="https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?w=1000&q=80&auto=format&fit=crop" alt="Event" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, var(--ink), transparent 30%)' }} />
             </div>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12, position: 'relative' }}>
-            {['Live music in Berlin', 'Dining under $100', 'Workshops this weekend'].map((alert, i) => (
-              <div key={i} style={{ padding: '18px 24px', borderRadius: 20, background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.08)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--orange)', display: 'grid', placeItems: 'center', color: '#fff' }}><Ico.zap /></div>
-                  <div>
-                    <div style={{ fontFamily: 'Manrope', fontWeight: 600, fontSize: 15 }}>{alert}</div>
-                    <div style={{ fontSize: 12, opacity: 0.5 }}>Notify me instantly</div>
-                  </div>
-                </div>
-                <div style={{ width: 40, height: 22, borderRadius: 11, background: 'var(--orange)', position: 'relative', cursor: 'pointer' }}>
-                  <div style={{ width: 18, height: 18, borderRadius: '50%', background: '#fff', position: 'absolute', top: 2, right: 2 }} />
-                </div>
-              </div>
-            ))}
-          </div>
+          )}
         </div>
       </section>
 

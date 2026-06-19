@@ -41,7 +41,7 @@ export default function Host() {
 
   const tiers = [
     { plan: 'Starter', price: 'Free', priceSub: '+ 4% per ticket', features: ['Up to 500 tickets', 'Basic analytics', 'Email support', 'Standard payout'], cta: false },
-    { plan: 'Pro', price: '€29', priceSub: '/month + 2.5% per ticket', features: ['Unlimited tickets', 'Live analytics dashboard', 'Priority support', 'Instant payout', 'Custom branding', 'Waitlist automation'], cta: true },
+    { plan: 'Pro', price: '$29', priceSub: '/month + 2.5% per ticket', features: ['Unlimited tickets', 'Live analytics dashboard', 'Priority support', 'Instant payout', 'Custom branding', 'Waitlist automation'], cta: true },
     { plan: 'Enterprise', price: 'Custom', priceSub: 'For 5,000+ events/year', features: ['Dedicated account manager', 'API access', 'White-label option', 'Custom SLAs', 'Multi-event dashboard'], cta: false },
   ];
 
@@ -58,7 +58,7 @@ export default function Host() {
               <PillButton primary size="lg" icon={<Ico.arrow />} onClick={() => navigate('/host/create')}>Start listing — it's free</PillButton>
             </div>
             <div style={{ display: 'flex', gap: 32, marginTop: 48, paddingTop: 32, borderTop: '1px solid var(--line)', flexWrap: 'wrap' }}>
-              {[['24k+', 'Events hosted'], ['€18M', 'Revenue for hosts'], ['98%', 'Show-up rate']].map(([n, l]) => (
+              {[['24k+', 'Events hosted'], ['$18M', 'Revenue for hosts'], ['98%', 'Show-up rate']].map(([n, l]) => (
                 <div key={n}>
                   <div style={{ fontFamily: 'Manrope', fontSize: 40, fontWeight: 800, letterSpacing: '-0.04em', lineHeight: 1 }}>{n}</div>
                   <div style={{ color: 'var(--muted)', fontSize: 14, marginTop: 4, fontFamily: 'Manrope' }}>{l}</div>
@@ -80,7 +80,7 @@ export default function Host() {
                   <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--orange-soft)', display: 'grid', placeItems: 'center', color: 'var(--orange)' }}><Ico.chart /></div>
                   <div style={{ fontFamily: 'Manrope', fontWeight: 600, fontSize: 13 }}>Live dashboard</div>
                 </div>
-                <div style={{ fontFamily: 'Manrope', fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em' }}>€4,320</div>
+                <div style={{ fontFamily: 'Manrope', fontSize: 28, fontWeight: 800, letterSpacing: '-0.03em' }}>$4,320</div>
                 <div style={{ color: 'var(--muted)', fontSize: 12 }}>Revenue today</div>
                 <div style={{ display: 'flex', gap: 3, marginTop: 10 }}>
                   {[28, 42, 36, 55, 48, 62, 58, 70, 65, 80, 72, 90].map((h, i) => (

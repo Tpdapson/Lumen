@@ -21,6 +21,10 @@ html, body { margin: 0; padding: 0; background: #FAFAFA; color: var(--ink); font
 img { max-width: 100%; }
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+.seat-scroll { scrollbar-width: thin; scrollbar-color: rgba(15,14,12,0.25) transparent; }
+.seat-scroll::-webkit-scrollbar { height: 6px; }
+.seat-scroll::-webkit-scrollbar-track { background: rgba(15,14,12,0.05); border-radius: 10px; }
+.seat-scroll::-webkit-scrollbar-thumb { background: rgba(15,14,12,0.25); border-radius: 10px; }
 @media (max-width: 640px) {
   .hide-mobile { display: none !important; }
 }

@@ -102,7 +102,6 @@ export default function ThisWeek() {
           </div>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
             <CitySelect value={selectedCity} onChange={(e) => setSelectedCity(e.target.value)} options={CITIES} />
-            <PillButton size="md" icon={<Ico.filter />}>Filters</PillButton>
           </div>
         </div>
 

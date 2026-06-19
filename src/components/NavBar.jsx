@@ -62,6 +62,7 @@ export default function NavBar() {
   const [searchQuery, setSearchQuery] = useState('');
   const navigate = useNavigate();
   const cityPickerRef = useRef(null);
+  const searchRef = useRef(null);
 
   useEffect(() => {
     if (!showCityPicker) return;
@@ -73,6 +74,17 @@ export default function NavBar() {
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showCityPicker]);
+
+  useEffect(() => {
+    if (!showSearch) return;
+    function handleClickOutside(e) {
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        closeSearch();
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showSearch]);
 
   const searchResults = searchQuery.trim()
     ? EVENTS.filter((e) => {
@@ -119,6 +131,66 @@ export default function NavBar() {
     { to: '/host', label: 'Host an event', end: false },
   ];
 
+  const searchBox = (
+    <div ref={searchRef} style={{ position: isTablet ? 'static' : 'relative' }}>
+      <IconBtn title="Search" onClick={() => setShowSearch((v) => !v)}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+      </IconBtn>
+      {showSearch && (
+        <div style={isTablet ? {
+          position: 'fixed', top: 70, left: 16, right: 16, zIndex: 100,
+          background: 'white', border: '1px solid var(--line-strong)', borderRadius: 20,
+          padding: 12, boxShadow: '0 16px 48px rgba(15,14,12,0.12)',
+        } : {
+          position: 'absolute', top: 'calc(100% + 8px)', left: 0, zIndex: 100,
+          background: 'white', border: '1px solid var(--line-strong)', borderRadius: 20,
+          padding: 12, boxShadow: '0 16px 48px rgba(15,14,12,0.12)', width: 320,
+        }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 10px', borderRadius: 12, border: '1px solid var(--line-strong)' }}>
+            <span style={{ color: 'var(--muted)', display: 'flex', flexShrink: 0 }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+            </span>
+            <input
+              autoFocus
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search location or event…"
+              style={{ flex: 1, padding: '10px 0', background: 'transparent', border: 'none', outline: 'none', color: 'var(--ink)', fontSize: 14, fontFamily: 'DM Sans' }}
+            />
+          </div>
+
+          {searchQuery.trim() && (
+            <div style={{ marginTop: 8, maxHeight: 320, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
+              {searchResults.length === 0 ? (
+                <div style={{ padding: '12px 10px', color: 'var(--muted)', fontSize: 13, fontFamily: 'Manrope' }}>No events found.</div>
+              ) : (
+                searchResults.map((e) => (
+                  <button key={e.id} onClick={() => handleSearchResultClick(e)} style={{
+                    display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 12,
+                    border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', width: '100%',
+                    transition: 'background 0.12s',
+                  }}
+                  onMouseEnter={(ev) => ev.currentTarget.style.background = '#F4F4F4'}
+                  onMouseLeave={(ev) => ev.currentTarget.style.background = 'transparent'}>
+                    <img src={e.img} alt={e.title} style={{ width: 40, height: 40, borderRadius: 10, objectFit: 'cover', flexShrink: 0 }} />
+                    <div style={{ minWidth: 0 }}>
+                      <div style={{ fontFamily: 'Manrope', fontWeight: 600, fontSize: 13, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.title}</div>
+                      <div style={{ fontSize: 11, color: 'var(--muted)', fontFamily: 'DM Sans' }}>{e.city} · {e.date}</div>
+                    </div>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+
   if (isTablet) {
     return (
       <nav style={{
@@ -139,13 +211,12 @@ export default function NavBar() {
           </Link>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <button onClick={() => go('/tickets')} style={{
-              height: 40, padding: '0 16px', borderRadius: 999, border: 'none',
-              background: 'var(--ink)', color: 'var(--cream)',
-              fontFamily: 'Manrope', fontWeight: 600, fontSize: 13, cursor: 'pointer', flexShrink: 0,
-            }}>
-              Get tickets
-            </button>
+            {searchBox}
+            <IconBtn title="Saved events" badge={favoriteIds.length > 0 ? favoriteIds.length : null} onClick={() => go('/wishlist')}>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+              </svg>
+            </IconBtn>
             <button
               aria-label="Menu"
               onClick={() => setShowMobileMenu((v) => !v)}
@@ -286,59 +357,7 @@ export default function NavBar() {
         {/* Right side */}
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           {/* Icon buttons */}
-          <div style={{ position: 'relative' }}>
-            <IconBtn title="Search" onClick={() => setShowSearch((v) => !v)}>
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-            </IconBtn>
-            {showSearch && (
-              <div style={{
-                position: 'absolute', top: 'calc(100% + 8px)', left: 0, zIndex: 100,
-                background: 'white', border: '1px solid var(--line-strong)', borderRadius: 20,
-                padding: 12, boxShadow: '0 16px 48px rgba(15,14,12,0.12)', width: 320,
-              }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 10px', borderRadius: 12, border: '1px solid var(--line-strong)' }}>
-                  <span style={{ color: 'var(--muted)', display: 'flex', flexShrink: 0 }}>
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
-                    </svg>
-                  </span>
-                  <input
-                    autoFocus
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search location or event…"
-                    style={{ flex: 1, padding: '10px 0', background: 'transparent', border: 'none', outline: 'none', color: 'var(--ink)', fontSize: 14, fontFamily: 'DM Sans' }}
-                  />
-                </div>
-
-                {searchQuery.trim() && (
-                  <div style={{ marginTop: 8, maxHeight: 320, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 2 }}>
-                    {searchResults.length === 0 ? (
-                      <div style={{ padding: '12px 10px', color: 'var(--muted)', fontSize: 13, fontFamily: 'Manrope' }}>No events found.</div>
-                    ) : (
-                      searchResults.map((e) => (
-                        <button key={e.id} onClick={() => handleSearchResultClick(e)} style={{
-                          display: 'flex', alignItems: 'center', gap: 10, padding: '8px 10px', borderRadius: 12,
-                          border: 'none', background: 'transparent', cursor: 'pointer', textAlign: 'left', width: '100%',
-                          transition: 'background 0.12s',
-                        }}
-                        onMouseEnter={(ev) => ev.currentTarget.style.background = '#F4F4F4'}
-                        onMouseLeave={(ev) => ev.currentTarget.style.background = 'transparent'}>
-                          <img src={e.img} alt={e.title} style={{ width: 40, height: 40, borderRadius: 10, objectFit: 'cover', flexShrink: 0 }} />
-                          <div style={{ minWidth: 0 }}>
-                            <div style={{ fontFamily: 'Manrope', fontWeight: 600, fontSize: 13, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{e.title}</div>
-                            <div style={{ fontSize: 11, color: 'var(--muted)', fontFamily: 'DM Sans' }}>{e.city} · {e.date}</div>
-                          </div>
-                        </button>
-                      ))
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+          {searchBox}
 
           <IconBtn title="Saved events" badge={favoriteIds.length > 0 ? favoriteIds.length : null} onClick={() => navigate('/wishlist')}>
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -500,9 +519,6 @@ export default function NavBar() {
 
       {showUserMenu && (
         <div onClick={() => setShowUserMenu(false)} style={{ position: 'fixed', inset: 0, zIndex: 49 }} />
-      )}
-      {showSearch && (
-        <div onClick={closeSearch} style={{ position: 'fixed', inset: 0, zIndex: 49 }} />
       )}
     </nav>
   );

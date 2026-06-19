@@ -9,8 +9,10 @@ import { EVENTS, INTERESTS, UPCOMING, COLLECTIONS } from '../../data/events';
 import { useBooking } from '../../context/BookingContext';
 import { useAuth } from '../../context/AuthContext';
 import { useFavorites } from '../../context/FavoritesContext';
+import { useCity } from '../../context/CityContext';
 import useBreakpoint from '../../hooks/useBreakpoint';
 import { formatPrice } from '../../utils/currency';
+import darkBg from '../../assets/Dark.jpeg';
 
 function resolveEvent(id) {
   return EVENTS.find((e) => e.id === id);
@@ -119,6 +121,7 @@ function SavedCard({ e, i }) {
 export default function ForYou() {
   const { isMobile, isTablet } = useBreakpoint();
   const { user } = useAuth();
+  const { selectedCity } = useCity();
   const displayName = user
     ? (user.name || user.email.split('@')[0])
     : 'Guest';
@@ -173,14 +176,13 @@ export default function ForYou() {
           </div>
 
           <div style={{ display: 'flex', justifyContent: isTablet ? 'stretch' : 'flex-end' }}>
-            <div style={{ width: isTablet ? '100%' : 420, maxWidth: 420, borderRadius: 28, background: 'var(--ink)', color: 'var(--cream)', padding: isMobile ? 28 : 36, position: 'relative', overflow: 'hidden' }}>
-              <div style={{ position: 'absolute', right: -50, top: -50, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, var(--orange), transparent 70%)', opacity: 0.4 }} />
+            <div style={{ width: isTablet ? '100%' : 420, maxWidth: 420, borderRadius: 28, background: `linear-gradient(180deg, rgba(15,14,12,0.77), rgba(15,14,12,0.95)), url(${darkBg}) center/cover`, color: 'var(--cream)', padding: isMobile ? 28 : 36, position: 'relative', overflow: 'hidden' }}>
               <div style={{ position: 'relative' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginBottom: 28 }}>
                   <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'var(--orange)', display: 'grid', placeItems: 'center', color: '#fff', fontFamily: 'Manrope', fontWeight: 800, fontSize: 22 }}>{initials}</div>
                   <div>
                     <div style={{ fontFamily: 'Manrope', fontWeight: 700, fontSize: 20, letterSpacing: '-0.02em' }}>{displayName}</div>
-                    <div style={{ opacity: 0.6, fontSize: 14, display: 'flex', alignItems: 'center', gap: 6 }}><Ico.pin /> {user?.email || 'Berlin'}</div>
+                    <div style={{ opacity: 0.6, fontSize: 14, display: 'flex', alignItems: 'center', gap: 6 }}><Ico.pin /> {selectedCity === 'All Cities' ? 'Worldwide' : selectedCity}</div>
                   </div>
                 </div>
 
