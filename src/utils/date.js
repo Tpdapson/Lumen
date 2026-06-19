@@ -47,6 +47,13 @@ export function getThisWeekDays() {
   });
 }
 
+export function parseEventDate(dateStr) {
+  const now = new Date();
+  let d = new Date(`${dateStr}, ${now.getFullYear()}`);
+  if (d < addDays(now, -3)) d = new Date(`${dateStr}, ${now.getFullYear() + 1}`);
+  return d;
+}
+
 export function formatWeekRangeHeader(days) {
   const first = days[0].date;
   const last = days[days.length - 1].date;

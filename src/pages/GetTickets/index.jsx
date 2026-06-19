@@ -13,7 +13,7 @@ import { useCity } from '../../context/CityContext';
 import useBreakpoint from '../../hooks/useBreakpoint';
 import heroBg from '../../assets/seminar 1.png';
 import { formatPrice } from '../../utils/currency';
-import { getThisWeekDays, isSameDay, addDays } from '../../utils/date';
+import { getThisWeekDays, isSameDay, parseEventDate } from '../../utils/date';
 
 const ALL_EVENTS = EVENTS;
 const TRENDING = TRENDING_IDS.map((id) => ALL_EVENTS.find((e) => e.id === id)).filter(Boolean).map((e, i) => ({ ...e, tag: `#${i + 1} Trending` }));
@@ -93,13 +93,6 @@ function matchesQuery(e, q) {
   return [e.title, e.subtitle, e.artist, e.category, e.city, e.venue]
     .filter(Boolean)
     .some((field) => field.toLowerCase().includes(needle));
-}
-
-function parseEventDate(dateStr) {
-  const now = new Date();
-  let d = new Date(`${dateStr}, ${now.getFullYear()}`);
-  if (d < addDays(now, -3)) d = new Date(`${dateStr}, ${now.getFullYear() + 1}`);
-  return d;
 }
 
 function isThisWeekend(e) {

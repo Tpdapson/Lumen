@@ -14,6 +14,7 @@ import { useCity } from '../../context/CityContext';
 import { useFavorites } from '../../context/FavoritesContext';
 import useBreakpoint from '../../hooks/useBreakpoint';
 import { formatPrice } from '../../utils/currency';
+import { parseEventDate, isSameDay } from '../../utils/date';
 
 export default function Home() {
   const { startBooking } = useBooking();
@@ -23,8 +24,12 @@ export default function Home() {
   const [cat, setCat] = useState('All');
   const [showCityPicker, setShowCityPicker] = useState(false);
   const [visibleCount, setVisibleCount] = useState(6);
+  const [showDatePicker, setShowDatePicker] = useState(false);
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [viewMonth, setViewMonth] = useState(() => { const d = new Date(); d.setDate(1); d.setHours(0, 0, 0, 0); return d; });
   const navigate = useNavigate();
   const cityPickerRef = useRef(null);
+  const datePickerRef = useRef(null);
 
   useEffect(() => {
     if (!showCityPicker) return;
@@ -37,6 +42,17 @@ export default function Home() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showCityPicker]);
 
+  useEffect(() => {
+    if (!showDatePicker) return;
+    function handleClickOutside(e) {
+      if (datePickerRef.current && !datePickerRef.current.contains(e.target)) {
+        setShowDatePicker(false);
+      }
+    }
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, [showDatePicker]);
+
   const cityEvents = selectedCity === 'All Cities' ? EVENTS : EVENTS.filter((e) => e.city === selectedCity);
   const heroPool = cityEvents.length > 0 ? cityEvents : EVENTS;
   const hero = heroPool[0];
@@ -45,12 +61,13 @@ export default function Home() {
 
   const filtered = EVENTS.filter((e) =>
     (cat === 'All' || e.category === cat) &&
-    (selectedCity === 'All Cities' || e.city === selectedCity)
+    (selectedCity === 'All Cities' || e.city === selectedCity) &&
+    (!selectedDate || isSameDay(parseEventDate(e.date), selectedDate))
   );
 
   useEffect(() => {
     setVisibleCount(6);
-  }, [cat, selectedCity]);
+  }, [cat, selectedCity, selectedDate]);
 
   const visibleEvents = filtered.slice(0, visibleCount);
 
@@ -133,7 +150,7 @@ export default function Home() {
               <h1 style={{ fontSize: 'clamp(40px, 8vw, 92px)', fontWeight: 800, lineHeight: 0.9, letterSpacing: '-0.045em', marginBottom: 20 }}>{hero.title}</h1>
               <div style={{ display: 'flex', alignItems: 'center', gap: 16, fontFamily: 'Manrope', fontSize: 14, marginBottom: 28, opacity: 0.9, flexWrap: 'wrap' }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Ico.cal /> {hero.date} · {hero.time}</span>
-                <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Ico.pin /> {hero.venue}, {hero.city}</span>
+                <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}><Ico.pin /> {hero.venue}{hero.venue.includes(hero.city) ? '' : `, ${hero.city}`}</span>
               </div>
               <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
                 <PillButton primary size={isMobile ? 'md' : 'lg'} icon={<Ico.arrow />}>Reserve from {formatPrice(hero.price, hero)}</PillButton>
@@ -184,7 +201,7 @@ export default function Home() {
         <div className="marquee-track" style={{ display: 'flex', whiteSpace: 'nowrap', fontFamily: 'Manrope', fontWeight: 700, fontSize: 'clamp(24px, 4vw, 46px)', letterSpacing: '-0.03em', width: 'fit-content' }}>
           {[...Array(2)].flatMap((_, i) =>
             ['Concerts', 'Nights out', 'Exhibitions', 'Dinners', 'Talks', 'Festivals', 'Workshops', 'Rare rooms'].map((w, j) => (
-              <span key={`${i}-${j}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 36, padding: '0 36px' }}>
+              <span key={`${i}-${j}`} style={{ display: 'inline-flex', alignItems: 'center', gap: isMobile ? 18 : 36, padding: isMobile ? '0 18px' : '0 36px' }}>
                 <span>{w}</span>
                 <span style={{ color: 'var(--orange)', fontSize: 20 }}>✦</span>
               </span>
@@ -205,7 +222,88 @@ export default function Home() {
           </div>
           <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
             <CitySelect value={selectedCity} onChange={(e) => setSelectedCity(e.target.value)} options={CITIES} />
-            <PillButton size="md" icon={<Ico.cal />}>Any date</PillButton>
+            <div ref={datePickerRef} style={{ position: 'relative' }}>
+              <PillButton size="md" icon={<Ico.cal />} onClick={() => setShowDatePicker((v) => !v)}>
+                {selectedDate ? selectedDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'Any date'}
+              </PillButton>
+              {showDatePicker && (() => {
+                const today = new Date(); today.setHours(0, 0, 0, 0);
+                const year = viewMonth.getFullYear();
+                const month = viewMonth.getMonth();
+                const firstOfMonth = new Date(year, month, 1);
+                const startOffset = (firstOfMonth.getDay() + 6) % 7;
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+                const cells = [...Array(startOffset).fill(null), ...Array.from({ length: daysInMonth }, (_, i) => new Date(year, month, i + 1))];
+                const isPastMonth = year === today.getFullYear() && month === today.getMonth();
+                return (
+                  <div style={isMobile ? {
+                    position: 'fixed', top: '50%', left: '50%', transform: 'translate(-50%, -50%)', zIndex: 200,
+                    background: 'white', border: '1px solid var(--line-strong)', borderRadius: 20,
+                    padding: 16, boxShadow: '0 16px 48px rgba(15,14,12,0.18)', width: 'min(320px, calc(100vw - 32px))',
+                  } : {
+                    position: 'absolute', top: 'calc(100% + 8px)', right: 0, zIndex: 100,
+                    background: 'white', border: '1px solid var(--line-strong)', borderRadius: 20,
+                    padding: 16, boxShadow: '0 16px 48px rgba(15,14,12,0.12)', width: 280,
+                  }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
+                      <button type="button" disabled={isPastMonth} onClick={() => setViewMonth(new Date(year, month - 1, 1))} style={{
+                        width: 28, height: 28, borderRadius: '50%', border: 'none', background: 'transparent',
+                        display: 'grid', placeItems: 'center', cursor: isPastMonth ? 'default' : 'pointer',
+                        opacity: isPastMonth ? 0.3 : 1, color: 'var(--ink)',
+                      }}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
+                      </button>
+                      <div style={{ fontFamily: 'Manrope', fontWeight: 700, fontSize: 14 }}>
+                        {viewMonth.toLocaleDateString('en-US', { month: 'long', year: 'numeric' })}
+                      </div>
+                      <button type="button" onClick={() => setViewMonth(new Date(year, month + 1, 1))} style={{
+                        width: 28, height: 28, borderRadius: '50%', border: 'none', background: 'transparent',
+                        display: 'grid', placeItems: 'center', cursor: 'pointer', color: 'var(--ink)',
+                      }}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6" /></svg>
+                      </button>
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 2, marginBottom: 4 }}>
+                      {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map((d) => (
+                        <div key={d} style={{ textAlign: 'center', fontSize: 11, color: 'var(--muted)', fontFamily: 'Manrope', padding: '4px 0' }}>{d}</div>
+                      ))}
+                    </div>
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: 2 }}>
+                      {cells.map((d, i) => {
+                        if (!d) return <div key={i} />;
+                        const disabled = d < today;
+                        const isSelected = selectedDate && isSameDay(d, selectedDate);
+                        const isToday = isSameDay(d, today);
+                        return (
+                          <button key={i} type="button" disabled={disabled}
+                            onClick={() => { setSelectedDate(d); setShowDatePicker(false); }}
+                            style={{
+                              aspectRatio: '1', borderRadius: 10, border: 'none',
+                              background: isSelected ? 'var(--ink)' : 'transparent',
+                              color: disabled ? 'var(--line-strong)' : isSelected ? 'var(--cream)' : 'var(--ink)',
+                              fontFamily: 'Manrope', fontWeight: isToday ? 700 : 500, fontSize: 13,
+                              cursor: disabled ? 'default' : 'pointer',
+                            }}
+                            onMouseEnter={(e) => { if (!disabled && !isSelected) e.currentTarget.style.background = '#F6F6F6'; }}
+                            onMouseLeave={(e) => { if (!disabled && !isSelected) e.currentTarget.style.background = 'transparent'; }}>
+                            {d.getDate()}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {selectedDate && (
+                      <button onClick={() => { setSelectedDate(null); setShowDatePicker(false); }} style={{
+                        width: '100%', marginTop: 12, padding: '10px 14px', borderRadius: 12, border: 'none',
+                        background: 'transparent', color: 'var(--orange)', fontFamily: 'Manrope', fontWeight: 600,
+                        fontSize: 13, cursor: 'pointer', textAlign: 'left',
+                      }}>
+                        Clear date
+                      </button>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
           </div>
         </div>
 
@@ -217,7 +315,7 @@ export default function Home() {
           <div style={{ padding: isMobile ? '48px 24px' : 80, borderRadius: 28, background: 'white', border: '1px solid var(--line)', textAlign: 'center' }}>
             <div style={{ fontFamily: 'Manrope', fontSize: 24, fontWeight: 700, marginBottom: 8 }}>No events in {selectedCity}</div>
             <div style={{ color: 'var(--muted)', fontSize: 16, marginBottom: 20 }}>Try another city or category.</div>
-            <PillButton size="md" onClick={() => { setCat('All'); setSelectedCity('All Cities'); }}>Clear filters</PillButton>
+            <PillButton size="md" onClick={() => { setCat('All'); setSelectedCity('All Cities'); setSelectedDate(null); }}>Clear filters</PillButton>
           </div>
         ) : (
           <>

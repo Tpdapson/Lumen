@@ -167,8 +167,8 @@ export default function NavBar() {
 
         {showMobileMenu && (
           <div style={{
-            borderTop: '1px solid var(--line)', background: 'var(--cream)',
-            padding: '20px var(--container-pad) 28px', maxHeight: 'calc(100vh - 64px)', overflowY: 'auto',
+            borderTop: '1px solid var(--line)', background: '#FFFFFF',
+            padding: '20px var(--container-pad) 28px', height: 'calc(100vh - 64px)', overflowY: 'auto',
           }}>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 20 }}>
               {navLinks.map(({ to, label, end }) => (
