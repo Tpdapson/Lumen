@@ -9,6 +9,7 @@ import { useFavorites } from '../../context/FavoritesContext';
 import { useBooking } from '../../context/BookingContext';
 import useBreakpoint from '../../hooks/useBreakpoint';
 import { formatPrice } from '../../utils/currency';
+import { shareLink } from '../../utils/share';
 
 function WishlistCard({ e, i }) {
   const [hover, setHover] = useState(false);
@@ -83,6 +84,15 @@ export default function Wishlist() {
   const { favoriteIds } = useFavorites();
   const { isMobile, isTablet } = useBreakpoint();
   const saved = favoriteIds.map((id) => EVENTS.find((e) => e.id === id)).filter(Boolean);
+  const [copied, setCopied] = useState(false);
+
+  async function handleShareWishlist() {
+    const result = await shareLink({ title: 'My Lumen wishlist', text: "Check out what I'm eyeing on Lumen" });
+    if (result === 'copied') {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    }
+  }
 
   return (
     <div className="page-enter">
@@ -136,7 +146,7 @@ export default function Wishlist() {
               <div style={{ color: 'var(--muted)', fontSize: 14 }}>Let friends know what you're eyeing this season.</div>
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
-              <PillButton size="md" icon={<Ico.share />}>Copy link</PillButton>
+              <PillButton size="md" icon={<Ico.share />} onClick={handleShareWishlist}>{copied ? 'Copied!' : 'Copy link'}</PillButton>
               <PillButton size="md" dark icon={<Ico.arrow />}>Invite a friend</PillButton>
             </div>
           </div>

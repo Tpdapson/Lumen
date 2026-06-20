@@ -10,6 +10,7 @@ import { useFavorites } from '../../context/FavoritesContext';
 import useBreakpoint from '../../hooks/useBreakpoint';
 import { addDays, pad2 } from '../../utils/date';
 import { formatPrice } from '../../utils/currency';
+import { shareLink } from '../../utils/share';
 import venueMapImg from '../../assets/Google Maps Enhances User Experience with New Features and Partnerships 1 (1).jpg';
 
 const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -21,6 +22,7 @@ export default function EventDetail() {
   const { isFavorite, toggleFavorite } = useFavorites();
   const { isMobile, isTablet } = useBreakpoint();
   const [selectedDateIdx, setSelectedDateIdx] = useState(0);
+  const [copied, setCopied] = useState(false);
 
   const event = EVENTS.find((e) => e.id === eventId) || EVENTS[0];
   const relateds = EVENTS.filter((e) => e.id !== event.id).slice(0, 3);
@@ -31,6 +33,14 @@ export default function EventDetail() {
 
   function handleChooseSeats() {
     navigate(`/events/${event.id}/seats`);
+  }
+
+  async function handleShare() {
+    const result = await shareLink({ title: event.title, text: `${event.title} at ${event.venue}, ${event.city}` });
+    if (result === 'copied') {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    }
   }
 
   const dates = [3, 4, 9].map((offset) => {
@@ -53,8 +63,13 @@ export default function EventDetail() {
             <button onClick={() => toggleFavorite(event.id)} style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(251,247,241,0.9)', backdropFilter: 'blur(10px)', border: 'none', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
               <Ico.heart style={{ fill: isFavorite(event.id) ? 'var(--orange)' : 'none', color: isFavorite(event.id) ? 'var(--orange)' : 'var(--ink)' }} />
             </button>
-            <button style={{ width: 44, height: 44, borderRadius: '50%', background: 'rgba(251,247,241,0.9)', backdropFilter: 'blur(10px)', border: 'none', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
+            <button onClick={handleShare} style={{ position: 'relative', width: 44, height: 44, borderRadius: '50%', background: 'rgba(251,247,241,0.9)', backdropFilter: 'blur(10px)', border: 'none', display: 'grid', placeItems: 'center', cursor: 'pointer' }}>
               <Ico.share />
+              {copied && (
+                <span className="fade-blur" style={{ position: 'absolute', top: '120%', right: 0, whiteSpace: 'nowrap', background: 'var(--ink)', color: 'var(--cream)', fontFamily: 'Manrope', fontWeight: 600, fontSize: 12, padding: '6px 12px', borderRadius: 999, boxShadow: '0 8px 20px rgba(15,14,12,0.18)' }}>
+                  Link copied!
+                </span>
+              )}
             </button>
           </div>
         </div>

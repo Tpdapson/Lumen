@@ -58,7 +58,7 @@ export default function SeatSelect() {
         </Link>
 
         <div style={{ marginTop: 32, display: 'grid', gridTemplateColumns: isTablet ? '1fr' : '1.6fr 1fr', gap: 40 }}>
-          <div>
+          <div style={{ minWidth: 0 }}>
             <div className="mono" style={{ fontSize: 12, color: 'var(--muted)', letterSpacing: '0.15em', marginBottom: 10 }}>— STEP 1 OF 3</div>
             <h1 style={{ fontSize: 'clamp(36px, 6vw, 64px)', fontWeight: 800, letterSpacing: '-0.045em', lineHeight: 0.95, marginBottom: 12 }}>Pick your seats.</h1>
             <p style={{ fontSize: 17, color: 'var(--muted)', maxWidth: 560, marginBottom: 40, lineHeight: 1.5 }}>
@@ -114,7 +114,7 @@ export default function SeatSelect() {
             </div>
           </div>
 
-          <aside>
+          <aside style={{ minWidth: 0 }}>
             <div style={{ position: isTablet ? 'static' : 'sticky', top: 96 }}>
               <div style={{ borderRadius: isMobile ? 20 : 28, background: 'var(--ink)', color: 'var(--cream)', padding: isMobile ? 20 : 32, overflow: 'hidden', position: 'relative' }}>
                 <div style={{ position: 'absolute', right: -60, bottom: -60, width: 200, height: 200, borderRadius: '50%', background: 'radial-gradient(circle, var(--orange), transparent 70%)', opacity: 0.35 }} />

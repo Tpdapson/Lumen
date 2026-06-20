@@ -5,6 +5,7 @@ import Tag from '../../components/Tag';
 import PillButton from '../../components/PillButton';
 import { useBooking } from '../../context/BookingContext';
 import useBreakpoint from '../../hooks/useBreakpoint';
+import { shareLink } from '../../utils/share';
 
 export default function Confirmation() {
   const { eventId } = useParams();
@@ -26,6 +27,14 @@ export default function Confirmation() {
   function handleHome() {
     resetBooking();
     navigate('/');
+  }
+
+  async function handleShare() {
+    const result = await shareLink({ title: event.title, text: `I'm going to ${event.title}!` });
+    if (result === 'copied') {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    }
   }
 
   const seats = selectedSeats.length > 0 ? selectedSeats : [{ id: 'B4', price: event.price }, { id: 'B5', price: event.price }];
@@ -119,7 +128,7 @@ export default function Confirmation() {
 
         <div style={{ display: 'flex', justifyContent: 'center', gap: 10, marginTop: 40, flexWrap: 'wrap' }}>
           <PillButton size="md" icon={<Ico.cal />}>Add to calendar</PillButton>
-          <PillButton size="md" icon={<Ico.share />} onClick={() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
+          <PillButton size="md" icon={<Ico.share />} onClick={handleShare}>
             {copied ? 'Copied!' : 'Share with a friend'}
           </PillButton>
           <PillButton size="md" dark onClick={handleHome} icon={<Ico.arrow />}>Discover more events</PillButton>
